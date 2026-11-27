@@ -1,0 +1,39 @@
+{
+  "name": "msw-react-checkout",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Mock Service Worker in a Vite + React + TypeScript checkout / order management app, tested end to end with Playwright.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:unmocked": "vite --mode unmocked --port 5174",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "record:clips": "RECORD_CLIPS=1 playwright test --workers=1 && bash scripts/encode-clips.sh"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "msw": "3.0.8",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}
