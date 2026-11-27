@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+# Encoded tutorial clips are published on sgedda/devxtools, not stored here.
+clips/
+*.log
+.DS_Store
+.env.local
