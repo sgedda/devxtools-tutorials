@@ -10,7 +10,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT_DIR="${1:-${CLIPS_DIR:-../clips-rn}}"
-RAW_DIR="test-results/android"
+# Not under test-results/: Playwright empties that folder on every run.
+RAW_DIR="recordings/android"
 DEBUG_DIR="$RAW_DIR/maestro-debug"
 mkdir -p "$OUT_DIR" "$RAW_DIR"
 
@@ -22,7 +23,8 @@ record_flow() { # <raw-name> <flow-file>
   local rec=$!
   sleep 1
   node -e "console.log(Date.now())" > "$RAW_DIR/$name.start"
-  maestro test "$flow" --debug-output "$DEBUG_DIR/$name"
+  # Without --flatten-debug-output Maestro 2.13.0 wrote no commands.json into --debug-output.
+  maestro test "$flow" --debug-output "$DEBUG_DIR/$name" --flatten-debug-output
   sleep 3
   adb shell pkill -INT screenrecord || true
   wait "$rec" || true
@@ -68,11 +70,14 @@ JS
   echo "→ $slug from $raw.mp4 at ${ss}s for ${len}s (speed ${speed}x)"
   # screenrecord writes variable-frame-rate video (frames only when the screen changes), so
   # resample to 25 fps first and clone the last frame, then cut to the exact output length.
-  vf="fps=25,setpts=PTS/${speed},tpad=stop_mode=clone:stop_duration=3,scale=-2:720:flags=lanczos,pad=1280:720:(ow-iw)/2:0:color=0xeef0f5"
-  out_len="$(node -e "console.log(($len / $speed).toFixed(2))")"
-  ffmpeg -v error -y -ss "$ss" -t "$len" -i "$RAW_DIR/$raw.mp4" -t "$out_len" -an -vf "$vf" \
+  # The right-most pixel column of the screenrecord output is dark, so trim 2 px per side before
+  # scaling (otherwise it shows as a thin line at the phone's right edge).
+  vf="fps=25,setpts=PTS/${speed},tpad=stop_mode=clone:stop_duration=3,crop=iw-4:ih:2:0,scale=-2:720:flags=lanczos,pad=1280:720:(ow-iw)/2:0:color=0xeef0f5"
+  # Same frame count for mp4 and webm, so both containers report the same duration.
+  frames="$(node -e "console.log(Math.round($len / $speed * 25))")"
+  ffmpeg -v error -y -ss "$ss" -t "$len" -i "$RAW_DIR/$raw.mp4" -frames:v "$frames" -fps_mode cfr -an -vf "$vf" \
     -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -movflags +faststart "$OUT_DIR/$slug.mp4"
-  ffmpeg -v error -y -ss "$ss" -t "$len" -i "$RAW_DIR/$raw.mp4" -t "$out_len" -an -vf "$vf" \
+  ffmpeg -v error -y -ss "$ss" -t "$len" -i "$RAW_DIR/$raw.mp4" -frames:v "$frames" -fps_mode cfr -an -vf "$vf" \
     -c:v libvpx-vp9 -crf 31 -b:v 0 -row-mt 1 -deadline good -cpu-used 1 "$OUT_DIR/$slug.webm"
   # Poster: the end state of the step, taken from the encoded clip.
   ffmpeg -v error -y -sseof -0.6 -i "$OUT_DIR/$slug.mp4" -frames:v 1 -update 1 \

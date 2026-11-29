@@ -32,7 +32,7 @@ that box; treat them as rough comparisons between the two runners, not as CI num
 
 | What | Where | Result | Time |
 | --- | --- | --- | --- |
-| `npm run build:web` (two web exports) | box | ok | 6.6–7.2 s |
+| `npm run build:web` (builds both web exports: mock and HTTP) | box | ok | 6.6–7.2 s for both (about 7 s) |
 | `npx playwright test` (2 projects × 7 tests) | Chromium, static export | **14 passed**, 10 skipped (clip specs), 3 runs | 4.7–5.5 s (5.3–6.2 s wall) |
 | `npm run record:web` (5 clip tests) | Chromium, slowMo 150 | 5 passed | 41 s + encoding |
 | Emulator cold boot (`-no-window -no-snapshot`, swiftshader) | box, KVM | `sys.boot_completed=1` | 43 s |
@@ -41,15 +41,17 @@ that box; treat them as rough comparisons between the two runners, not as CI num
 | Same after a JS-only/env change | box | ok, JS bundle re-created | 13 s |
 | `expo prebuild --clean` + `assembleRelease`, warm caches | box | ok | 106–110 s |
 | APK size (x86_64 only) / `adb install` | | 21.4 MB / ~1 s | |
-| `maestro test .maestro/` (4 flows) | emulator, release APK, mock mode | **4/4 passed**, 2 runs on the final APK and code (plus 1 earlier, same result) | 1 min 29–31 s (96–98 s wall) |
+| `maestro test .maestro/` (4 flows) | emulator, release APK, mock mode | **4/4 passed**, 3 runs: two on the final build, one on an APK that predates the final cleartext config change (`app.config.ts`); same result | 1 min 29–31 s (96–98 s wall) |
 | ↳ per flow | | checkout 28 s, declined 25 s, wrong password 18 s, empty catalog 18 s | |
 | `maestro test .maestro/http/` | emulator → host mock server via 10.0.2.2 | **1/1 passed** (after the cleartext fix) | 29 s |
 | `maestro test .maestro/expo-go/` | Expo Go + Metro, `openLink` | **1/1 passed** (third try, see traps) | 34 s (first bundle 4.6 s) |
 | Checkout flow without `clearState`, twice | emulator | **failed both times**, as expected | 25 s each |
 
 Maestro is the slow half because of how it waits: every `tapOn` took 2–3 s on this emulator
-(it waits for the screen to settle) and `inputText` 2–4 s. The web suite does the same journey
-in under a second per test.
+(it waits for the screen to settle) and `inputText` 2–4 s. The web suite is much faster but not
+instant: in mock mode each test took 0.3–2.2 s (full journey 2.2 s, declined card 2.0 s), because the
+in-app fake backend adds 400 ms of latency per call; in HTTP mode against the local mock server each
+test took 0.2–0.6 s (full journey 0.6 s).
 
 ## The facts the brief asked to verify
 
@@ -110,7 +112,13 @@ in under a second per test.
    making the Expo app `"type": "module"`.
 9. **`adb screenrecord` writes variable-frame-rate video** (frames only on change), so `-t` cuts came out
    short and seeking for posters landed on the wrong frame. Fix in `scripts/record-android.sh`:
-   `fps=25` + `tpad` before cutting, and posters taken from the encoded clip.
+   `fps=25` + `tpad` before cutting, the same `-frames:v` count for mp4 and webm (so both report
+   the same duration; before that the webm files claimed 0.4–0.9 s more), and posters taken from
+   the encoded clip. The last pixel column of the screenrecord output is black (`(0,0,2)` at x=719),
+   which showed as a thin dark line at the phone's right edge; the script now crops 2 px per side.
+   Raw recordings live in `recordings/android/` (gitignored), not `test-results/`, because
+   Playwright empties `test-results/` on every run and took the first raw recordings with it.
+   Maestro 2.13.0 also wrote no `commands.json` to `--debug-output` without `--flatten-debug-output`.
 10. **Box-only:** `/dev/kvm` permission (above), and the emulator dies with the shell that started it
     unless it's detached (`setsid nohup …`).
 
@@ -142,7 +150,7 @@ From GitHub's docs (fetched 29 Nov 2026), not from a run:
 What the local numbers suggest (an estimate, **not** a CI measurement): the Android job is the
 expensive one — a cold native build (4–5 min with downloads here, ~2 min with warm Gradle caches),
 an emulator boot (~45 s with KVM), then ~1.5 min of Maestro for four short flows, on a box with
-twice the vCPUs of a public `ubuntu-latest` runner. The web job is `npm ci` + a 7 s export + a 5 s
+twice the vCPUs of a public `ubuntu-latest` runner. The web job is `npm ci` + about 7 s to build both web exports + a 5 s
 suite. Hence the split in `ci/e2e.yml`: Playwright on every PR, Maestro on manual dispatch (or
 nightly) until you've measured what it costs you. Building only `x86_64` (`-PreactNativeArchitectures`)
 and caching Gradle (`gradle/actions/setup-gradle`) are the two cheap wins.
@@ -152,7 +160,7 @@ and caching Gradle (`gradle/actions/setup-gradle`) are the two cheap wins.
 Verified by running:
 
 - Playwright: 14/14 on the Expo web export, mock and HTTP modes; `getByTestId` against RNW's `data-testid`.
-- Maestro on a release APK: 4/4 flows, `clearState` + `arguments` (`mockScenario`) reaching JS via
+- Maestro on a release APK: 4/4 flows (three runs, two on the final build), `clearState` + `arguments` (`mockScenario`) reaching JS via
   `react-native-launch-arguments` on RN 0.88.1 / New Architecture.
 - HTTP mode on the emulator through `10.0.2.2:4010`, including the `X-Scenario` header.
 - Expo Go 58.0.6 with `openLink` (and that launch arguments don't reach JS there).

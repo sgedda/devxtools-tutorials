@@ -14,7 +14,7 @@ What was run, how long it took and what broke on the way is in [FINDINGS.md](./F
 | Selectors | `page.getByTestId('cart-total')` | `id: cart-total` |
 | Picks the mock scenario | `/?mockScenario=payment-declined` | `launchApp: { arguments: { mockScenario: payment-declined } }` |
 | Fresh state per test | new browser context | `launchApp: { clearState: true }` |
-| Local run (this box) | 14 tests in ~5 s | 4 flows in ~1 min 30 s |
+| Local run (this box) | 14 tests in ~5 s (0.3–2.2 s each in mock mode, 0.2–0.6 s in HTTP mode) | 4 flows in ~1 min 30 s (2–3 s per tap) |
 
 ## Requirements
 
@@ -27,7 +27,7 @@ What was run, how long it took and what broke on the way is in [FINDINGS.md](./F
 ```bash
 npm ci
 npx playwright install chromium
-npm run build:web     # dist-web (mock mode) and dist-web-http (HTTP mode)
+npm run build:web     # builds both web exports, dist-web (mock) and dist-web-http (HTTP), in about 7 s
 npm run test:web      # starts `serve` on :8081/:8082 and the mock server on :4010
 ```
 
