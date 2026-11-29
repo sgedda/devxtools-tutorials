@@ -1,0 +1,6 @@
+# `maestro test .maestro/` runs every flow in this folder except sign-in.yaml (a sub-flow).
+flows:
+  - checkout.yaml
+  - payment-declined.yaml
+  - wrong-password.yaml
+  - empty-catalog.yaml

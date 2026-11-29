@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    // mock-server/server.ts imports src/api/backend.ts with its extension, as Node requires.
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  }
+}

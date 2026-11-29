@@ -1,0 +1,13 @@
+# Same as the empty-catalog test in e2e/failures.spec.ts.
+appId: com.northwind.e2esample
+name: Empty catalog shows the empty state
+tags:
+  - failure
+---
+- launchApp:
+    clearState: true
+    arguments:
+      mockScenario: empty-catalog
+- runFlow: sign-in.yaml
+- assertVisible:
+    id: catalog-empty

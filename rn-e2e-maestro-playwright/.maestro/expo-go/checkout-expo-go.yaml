@@ -1,0 +1,36 @@
+# Expo Go variant: no APK of your own, so `launchApp` arguments can't reach the JS app
+# (react-native-launch-arguments is a native module that Expo Go doesn't contain). Open the
+# project URL instead; the app falls back to EXPO_PUBLIC_SCENARIO / 'default'.
+#   npx expo start --go   then   maestro test .maestro/expo-go/
+appId: host.exp.exponent
+name: Checkout journey in Expo Go (openLink)
+tags:
+  - expo-go
+---
+- launchApp:
+    clearState: true # clears Expo Go's data, not your app's: there is no separate app here
+# The same query flags `expo start --android` uses: without them clearState brings back the
+# dev-menu intro sheet, and the dev menu opens over the app on launch.
+- openLink: exp://10.0.2.2:8081?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1
+- extendedWaitUntil:
+    visible:
+      id: login-screen
+    timeout: 60000 # the first open bundles the JS in Metro
+- assertVisible:
+    id: scenario-label
+    text: '.*scenario: default'
+- runFlow: ../sign-in.yaml
+- tapOn:
+    id: add-NW-KBD-01
+- tapOn:
+    id: add-NW-DOCK-03
+- tapOn:
+    id: cart-button
+- assertVisible:
+    id: cart-total
+    text: '\$218\.00'
+- tapOn:
+    id: place-order-button
+- assertVisible:
+    id: order-id
+    text: 'Order NW-1001 confirmed'

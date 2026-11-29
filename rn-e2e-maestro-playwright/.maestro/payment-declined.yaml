@@ -1,0 +1,31 @@
+# Same as the declined-card test in e2e/failures.spec.ts.
+appId: com.northwind.e2esample
+name: Declined card keeps the cart
+tags:
+  - failure
+---
+- launchApp:
+    clearState: true
+    arguments:
+      mockScenario: payment-declined
+- assertVisible:
+    id: scenario-label
+    text: '.*scenario: payment-declined'
+- runFlow: sign-in.yaml
+- tapOn:
+    id: add-NW-HDPHN-02
+- tapOn:
+    id: cart-button
+- assertVisible:
+    id: cart-total
+    text: '\$249\.00'
+- tapOn:
+    id: place-order-button
+# checkout-error is a <View> wrapping a <Text>. On Android the id sits on the View node and the
+# text on a separate node, so `id:` + `text:` in one selector never matches. Assert them apart.
+- assertVisible:
+    id: checkout-error
+- assertVisible: 'Your card was declined\. Nothing was charged\.'
+- assertVisible:
+    id: cart-total
+    text: '\$249\.00'

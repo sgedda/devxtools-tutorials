@@ -1,0 +1,43 @@
+{
+  "name": "rn-e2e-maestro-playwright",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@expo/metro-runtime": "58.0.17",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "58.1.0",
+    "expo-build-properties": "58.0.12",
+    "expo-status-bar": "58.0.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-launch-arguments": "4.1.1",
+    "react-native-web": "0.21.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "serve": "14.2.8",
+    "typescript": "6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "mock-server": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON mock-server/server.ts",
+    "build:web": "npm run build:web:mock && npm run build:web:http",
+    "build:web:mock": "expo export --platform web --output-dir dist-web",
+    "build:web:http": "EXPO_PUBLIC_API_MODE=http expo export --platform web --output-dir dist-web-http",
+    "test:web": "playwright test",
+    "android:prebuild": "expo prebuild --platform android --no-install",
+    "android:apk": "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64",
+    "test:android": "maestro test .maestro/",
+    "record:web": "RECORD_CLIPS=1 playwright test --project=web-mock --grep @clip --workers=1 && bash scripts/encode-clips.sh",
+    "record:android": "bash scripts/record-android.sh",
+    "test:android:http": "maestro test .maestro/http/",
+    "test:android:expo-go": "maestro test .maestro/expo-go/"
+  },
+  "private": true
+}

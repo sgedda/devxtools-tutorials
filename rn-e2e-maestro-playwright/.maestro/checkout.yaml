@@ -1,0 +1,38 @@
+# The journey, step for step the same as e2e/checkout.spec.ts:
+# sign in → add two products → cart total → place order → confirmation.
+appId: com.northwind.e2esample
+name: Checkout journey
+tags:
+  - journey
+---
+- launchApp:
+    clearState: true # wipe app data (the saved session) so every run starts signed out
+    arguments:
+      mockScenario: default # read in src/scenario.ts via react-native-launch-arguments
+- assertVisible:
+    id: scenario-label
+    text: '.*scenario: default'
+- runFlow: sign-in.yaml
+- assertVisible: 'Welcome back, Maya.'
+- assertVisible:
+    id: product-NW-KBD-01
+- tapOn:
+    id: add-NW-KBD-01
+- tapOn:
+    id: add-NW-DOCK-03
+- assertVisible:
+    id: cart-button
+    text: 'View cart \(2\)'
+- tapOn:
+    id: cart-button
+- assertVisible:
+    id: cart-screen
+- assertVisible:
+    id: cart-total
+    text: '\$218\.00'
+- tapOn:
+    id: place-order-button
+- assertVisible:
+    id: order-id
+    text: 'Order NW-1001 confirmed'
+- assertVisible: '2 items · \$218\.00 charged'

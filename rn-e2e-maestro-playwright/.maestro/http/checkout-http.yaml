@@ -1,0 +1,33 @@
+# The checkout journey against the HTTP side of the seam: an APK built with
+# EXPO_PUBLIC_API_MODE=http talks to `npm run mock-server` on the host through 10.0.2.2:4010.
+#   npm run mock-server &   then   maestro test .maestro/http/
+appId: com.northwind.e2esample
+name: Checkout journey over HTTP (10.0.2.2)
+tags:
+  - http
+---
+- launchApp:
+    clearState: true
+    arguments:
+      mockScenario: default # sent to the mock server as the X-Scenario header
+- assertVisible:
+    id: scenario-label
+    text: 'API: http · scenario: default'
+- runFlow: ../sign-in.yaml
+- assertVisible:
+    id: api-mode
+    text: 'API: http'
+- tapOn:
+    id: add-NW-KBD-01
+- tapOn:
+    id: add-NW-DOCK-03
+- tapOn:
+    id: cart-button
+- assertVisible:
+    id: cart-total
+    text: '\$218\.00'
+- tapOn:
+    id: place-order-button
+- assertVisible:
+    id: order-id
+    text: 'Order NW-1001 confirmed'

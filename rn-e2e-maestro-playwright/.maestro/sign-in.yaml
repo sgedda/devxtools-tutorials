@@ -1,0 +1,16 @@
+# Shared sub-flow: sign in as the demo user. Same steps as signIn() in e2e/fixtures.ts.
+appId: com.northwind.e2esample
+---
+- assertVisible:
+    id: login-screen
+- tapOn:
+    id: email-input
+- inputText: maya@northwind.example
+- tapOn:
+    id: password-input
+- inputText: northwind
+- hideKeyboard
+- tapOn:
+    id: sign-in-button
+- assertVisible:
+    id: catalog-screen

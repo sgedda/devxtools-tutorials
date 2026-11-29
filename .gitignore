@@ -9,3 +9,5 @@ clips/
 *.log
 .DS_Store
 .env.local
+# Encoded clips of each sample (clips-nextjs/, clips-rn/, ...) are kept locally only.
+clips-*/
