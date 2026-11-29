@@ -1,0 +1,45 @@
+{
+  "name": "nextjs-msw-checkout",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "MSW_ENABLED=true next dev",
+    "dev:unmocked": "next dev",
+    "build": "next build",
+    "build:mocked": "MSW_ENABLED=true next build",
+    "start:mocked": "MSW_ENABLED=true next start --port 3000",
+    "build:unmocked": "NEXT_DIST_DIR=.next-unmocked next build",
+    "start:unmocked": "NEXT_DIST_DIR=.next-unmocked next start --port 3001",
+    "build:testmode": "NEXT_DIST_DIR=.next-testmode NEXT_TEST_PROXY=true next build",
+    "start:testmode": "NEXT_DIST_DIR=.next-testmode NEXT_TEST_PROXY=true next start --port 3003",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "record:clips": "RECORD_CLIPS=1 playwright test --project=mocked --grep @clip --workers=1 && bash scripts/encode-clips.sh"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.4.6",
+    "msw": "3.0.8",
+    "typescript": "6.0.3"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  },
+  "description": "Next.js App Router checkout whose server-side fetches are mocked with MSW and tested end to end with Playwright.",
+  "engines": {
+    "node": ">=22"
+  }
+}
