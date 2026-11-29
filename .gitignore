@@ -6,6 +6,7 @@ blob-report/
 playwright/.cache/
 # Encoded tutorial clips are published on sgedda/devxtools, not stored here.
 clips/
+clips-nextjs/
 *.log
 .DS_Store
 .env.local

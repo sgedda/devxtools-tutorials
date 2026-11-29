@@ -7,6 +7,7 @@ guides are recorded from those same tests.
 | Sample | Guide | Stack |
 | --- | --- | --- |
 | [`msw-react-checkout/`](./msw-react-checkout) | MSW in a React app | Vite, React, TypeScript, MSW, Playwright |
+| [`nextjs-msw-checkout/`](./nextjs-msw-checkout) | [Testing a Next.js App Router checkout with MSW and Playwright](https://devxtools.dev/guides/msw-nextjs-playwright-tutorial/) | Next.js 16 (App Router, Server Components, Server Actions), TypeScript, MSW, Playwright |
 
 ## Requirements
 
